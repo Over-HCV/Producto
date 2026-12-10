@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bosquejo de Ascua</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a study companion, warm but direct
+   IDEA a shipped phone app beside the "engine room" that drives its creature
+   PICTURE the phone itself, with Ascua (an ember spirit) breathing on the home screen
+   COLOUR page fixed as embers at night; phone follows the chosen preset (Cálido default: peach, ember, indigo)
+   TYPE Rubik for UI and voice; Nunito only in the Tierno preset
+   LAYOUT laptop: phone left, rules panel right; phone: title, phone, panel stacked */
+:root{color-scheme:dark;--page:#170b08;--page2:#2b120b;--pink:#f6e3d6;--mute:#c9a998;--line:#4a2a20}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(120% 80% at 30% 0%,var(--page2),var(--page) 70%);color:var(--pink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100%}
+.wrap{max-width:1100px;margin:0 auto;padding:28px max(4vw,16px) 48px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 24px;max-width:60ch}
+.grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+/* ---------- phone + presets ---------- */
+.phone{--bg:#fff1e2;--card:#ffffff;--ink:#2a1712;--soft:#7a5a4c;--ember:#ff5a1f;--gold:#ffb020;--acc:#3b3f9e;--r:18px;--font:Rubik,system-ui,sans-serif;
+ width:min(370px,100%);height:740px;border-radius:44px;background:#0d0605;padding:12px;box-shadow:0 30px 60px -20px #000c,inset 0 0 0 2px #3a211a}
+.phone[data-preset=sobrio]{--bg:#f3f1ee;--card:#fff;--ink:#1d1d1f;--soft:#5f5d5a;--ember:#c2593a;--gold:#d9a441;--acc:#44546a;--r:10px}
+.phone[data-preset=nocturno]{--bg:#1d1322;--card:#2a1d31;--ink:#f6e9df;--soft:#bba7b8;--ember:#ff7a3d;--gold:#ffc861;--acc:#a99bff;--r:16px}
+.phone[data-preset=tierno]{--bg:#fff6d1;--card:#fff;--ink:#3a2340;--soft:#7a5f80;--ember:#ff6f9f;--gold:#ffc23a;--acc:#1fa98c;--r:28px;--font:Nunito,Rubik,sans-serif}
+.screen{height:100%;border-radius:34px;background:var(--bg);color:var(--ink);font-family:var(--font);display:flex;flex-direction:column;overflow:hidden;transition:background .3s}
+.status{display:flex;justify-content:space-between;padding:12px 24px 4px;font-size:13px;font-weight:600}
+.view{flex:1;overflow-y:auto;padding:8px 20px 16px;display:flex;flex-direction:column;gap:14px}
+.nav{display:flex;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);padding:6px 8px 12px}
+.nav button{flex:1;background:none;border:0;color:var(--soft);font:500 13px var(--font);min-height:48px;border-radius:12px;cursor:pointer}
+.nav button[aria-current=true]{color:var(--ember);font-weight:700}
+.nav svg{display:block;margin:0 auto 2px;width:20px;height:20px}
+/* ---------- Ascua ---------- */
+.ascua{display:block;margin:0 auto;width:150px;height:165px;overflow:visible}
+.ascua .body{fill:var(--ember)}.ascua .core{fill:var(--gold);opacity:var(--glow,.7)}
+.ascua .halo{fill:var(--gold);opacity:calc(var(--glow,.7)*.35)}
+.ascua .eye{fill:var(--ink)}.ascua .shut,.ascua .zz{display:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;fill:none}
+.ascua .zz{stroke:none;fill:var(--soft);font:700 22px var(--font)}
+.ascua .spark{fill:var(--gold);opacity:0}
+.ascua g.all{transform-origin:100px 210px;animation:breathe 3.6s ease-in-out infinite}
+.ascua.alegre g.all{animation:hop 1.2s ease-in-out infinite}.ascua.alegre .spark{opacity:1}
+.ascua.trabajando g.all{animation:bob 1.6s ease-in-out infinite}
+.ascua.somnolienta .eye{transform:scaleY(.45);transform-origin:center;transform-box:fill-box}
+.ascua.dormida .eye{display:none}.ascua.dormida .shut,.ascua.dormida .zz{display:block}.ascua.dormida .body{fill:color-mix(in srgb,var(--ember) 60%,var(--bg))}
+.ascua.dormida g.all{animation-duration:6s}
+@keyframes breathe{50%{transform:scale(1.04,.97)}}
+@keyframes hop{30%{transform:translateY(-12px) scale(.97,1.04)}60%{transform:translateY(0) scale(1.04,.96)}}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.ascua g.all{animation:none!important}}
+/* ---------- UI parts ---------- */
+.say{background:var(--card);border-radius:var(--r);padding:14px 16px;font-size:16px;line-height:1.4;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 10%,transparent)}
+.meter{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.bar{flex:1;height:10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ember),var(--gold));border-radius:9px}
+.btn{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;padding:0 18px;border:0;border-radius:var(--r);font:600 17px var(--font);cursor:pointer;background:var(--ember);color:#fff}
+.btn.alt{background:var(--acc)}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 18%,transparent)}
+.btn.hl{outline:3px solid var(--gold);outline-offset:2px}
+.btn:focus-visible,.nav button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h2{font-size:24px;line-height:1.1;margin:4px 0 0;letter-spacing:-.01em}
+.step{font-size:13px;color:var(--soft);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:99px;border:0;background:var(--card);color:var(--ink);font:500 15px var(--font);cursor:pointer;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 15%,transparent)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.field{width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--ink) 20%,transparent);background:var(--card);color:var(--ink);font:16px var(--font)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 14px;background:var(--card);border-radius:12px;cursor:pointer;font-size:15px}
+.opt input{width:20px;height:20px;accent-color:var(--ember);flex:none}
+.timer{position:relative;width:200px;height:200px;margin:0 auto}
+.timer svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.timer .t{position:absolute;inset:0;display:grid;place-items:center;font:700 44px var(--font);font-variant-numeric:tabular-nums}
+.timer .ascua{position:absolute;width:70px;height:78px;left:65px;bottom:-34px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:10px 6px 10px 14px;font-size:15px}
+.list li button{border:0;background:none;color:var(--soft);font-size:20px;width:40px;height:40px;cursor:pointer;border-radius:10px}
+.row{display:flex;gap:8px}.row .field{flex:1}.row .btn{width:auto}
+.zone{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
+.zone small{color:var(--soft);white-space:nowrap}.zone.lock{opacity:.55}
+.frag{background:var(--card);border-radius:var(--r);padding:14px 16px;font-style:italic;line-height:1.45}
+.frag b{display:block;font-style:normal;font-size:13px;color:var(--soft);margin-bottom:4px}
+/* ---------- side panel ---------- */
+.panel{background:#ffffff0a;border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h3{margin:0 0 4px;font-size:19px}.panel p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.ctl{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;align-items:center;gap:10px;margin:10px 0}
+.ctl label{font-size:15px}.ctl output{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ctl input[type=range]{accent-color:#ff7a3d;height:32px}
+.rules{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.rules li{display:grid;grid-template-columns:1.2em minmax(0,1fr);gap:8px;padding:9px 12px;border-radius:10px;font-size:14px;color:var(--mute);background:#ffffff06}
+.rules li.on{background:#ff7a3d26;color:var(--pink);box-shadow:inset 0 0 0 1px #ff7a3d88}
+.rules code{font-size:13px;color:#ffb98f}
+.reset{margin-top:14px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--pink);font:500 15px Rubik,sans-serif;cursor:pointer}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bosquejo de Ascua</h1>
+  <p class="lead">Una compañera que te ayuda a empezar lo que evitas y a cerrar el día sin culpa. Toca el celular para recorrerlo; a la derecha está el motor de reglas que decide su ánimo.</p>
+  <div class="grid">
+    <div class="phone" id="phone" data-preset="calido">
+      <div class="screen">
+        <div class="status"><span id="clock">16:00</span><span>▮▮▮ 82%</span></div>
+        <main class="view" id="view" aria-live="polite"></main>
+        <nav class="nav" id="nav">
+          <button data-go="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l8-7 8 7v9H4z"/></svg>Inicio</button>
+          <button data-go="mundo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16"/></svg>Mundo</button>
+          <button data-go="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M5.6 18.4l2-2M16.4 7.6l2-2"/></svg>Ajustes</button>
+        </nav>
+      </div>
+    </div>
+    <aside class="panel">
+      <h3>Motor de reglas v0</h3>
+      <p>Simula el contexto y mira cómo cambia Ascua. Gana la primera regla que se cumple, de arriba hacia abajo.</p>
+      <div class="ctl"><label for="hora">Hora del día</label><input id="hora" type="range" min="6" max="23" step="1"><output id="horaO"></output></div>
+      <div class="ctl"><label for="ausente">Días sin abrir</label><input id="ausente" type="range" min="0" max="10" step="1"><output id="ausenteO"></output></div>
+      <div class="ctl"><label for="hoy">Inicios hoy</label><input id="hoy" type="range" min="0" max="6" step="1"><output id="hoyO"></output></div>
+      <ul class="rules" id="rules"></ul>
+      <button class="reset" id="reset">Reiniciar demo</button>
+      <p class="note">Datos de ejemplo: 11 inicios y 4 cierres acumulados, pendientes y fragmentos de historia ficticios. Nada sale de este navegador.</p>
+    </aside>
+  </div>
+</div>
+
+<template id="ascuaTpl">
+<svg class="ascua" viewBox="0 0 200 220" aria-hidden="true">
+  <ellipse class="halo" cx="100" cy="140" rx="92" ry="80"/>
+  <g class="all">
+    <path class="body" d="M100 12C122 52 172 86 170 148C168 192 138 214 100 214S32 192 30 148C28 110 54 92 66 58C76 80 86 86 92 74C96 64 96 40 100 12Z"/>
+    <path class="core" d="M100 96C114 120 138 136 136 164C134 190 118 200 100 200S66 190 64 164C63 144 80 130 86 112C92 122 98 116 100 96Z"/>
+    <ellipse class="eye" cx="82" cy="150" rx="7" ry="10"/><ellipse class="eye" cx="118" cy="150" rx="7" ry="10"/>
+    <path class="shut" d="M74 152q8 6 16 0M110 152q8 6 16 0"/>
+    <path class="eye" d="M92 172q8 6 16 0" fill="none" stroke="currentColor" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round;fill:none"/>
+    <circle class="spark" cx="40" cy="60" r="5"/><circle class="spark" cx="168" cy="70" r="4"/><circle class="spark" cx="156" cy="30" r="3"/>
+    <text class="zz" x="150" y="80">z</text><text class="zz" x="166" y="56" style="font-size:16px">z</text>
+  </g>
+</svg>
+</template>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BASE={hora:16,ausente:0,iniciosHoy:1,inicios:11,cierres:4,cerroHoy:false,preset:'calido',voz:'directa',horaCierre:21,
+  pendientes:['Llamar a Juan por el trabajo de grupo','Leer capítulo 4 de Microeconomía'],tarea:'Ensayo de ética, 1500 palabras',sentir:'No sé por dónde empezar',paso:''};
+let s;
+try{s=Object.assign({},BASE,JSON.parse(localStorage.getItem('ascua-v0')||'{}'))}catch(e){s=Object.assign({},BASE)}
+s.pendientes=[...s.pendientes];
+const save=()=>{try{localStorage.setItem('ascua-v0',JSON.stringify(s))}catch(e){}};
+
+/* Motor de reglas: la primera que se cumple decide ánimo y diálogo */
+const REGLAS=[
+ {id:'regreso',txt:'Lleva 3+ días sin abrir',si:x=>x.ausente>=3,animo:'tranquila',
+  dice:{directa:'Volviste. No hay nada que recuperar ni racha que llorar. Empecemos por algo pequeño.',suave:'¡Qué bueno verte! No te perdiste de nada. ¿Hacemos algo pequeñito?'}},
+ {id:'ya-cerro',txt:'Ya cerró el día',si:x=>x.cerroHoy,animo:'dormida',
+  dice:{directa:'Lo de mañana ya está anotado. Puedes soltarlo, y el celular también.',suave:'Shh... ya todo quedó guardado. Descansa.'}},
+ {id:'hora-cierre',txt:'Es hora de cierre y no ha cerrado',si:x=>x.hora>=x.horaCierre,animo:'somnolienta',
+  dice:{directa:'Ya es tarde. Saquemos lo de mañana de tu cabeza y apagamos.',suave:'Se está haciendo tarde... ¿cerramos el día juntos?'}},
+ {id:'empezo-hoy',txt:'Ya empezó algo hoy',si:x=>x.iniciosHoy>0,animo:'alegre',
+  dice:{directa:'Hoy ya empezaste {n} {veces}. Lo difícil ya pasó; ¿otra?',suave:'¡Ya llevas {n} {veces} hoy! Estoy brillando por ti.'}},
+ {id:'base',txt:'Ninguna de las anteriores',si:()=>true,animo:'tranquila',
+  dice:{directa:'Aquí estoy. ¿Qué es lo que no quieres empezar?',suave:'Hola. ¿Hay algo que te esté pesando hoy?'}}
+];
+const regla=()=>REGLAS.find(r=>r.si(s));
+const habla=r=>r.dice[s.voz].replace('{n}',s.iniciosHoy).replace('{veces}',s.iniciosHoy===1?'vez':'veces');
+const brillo=()=>Math.min(1,.3+(s.inicios+s.cierres)*.035);
+const ascua=(animo,extra='')=>{const t=$('#ascuaTpl').innerHTML;return t.replace('class="ascua"',`class="ascua ${animo} ${extra}" style="--glow:${brillo().toFixed(2)}"`)};
+
+const SENTIR={'Ansiedad':'La ansiedad baja cuando empiezas, no antes. Vamos a que empieces.','Pereza':'Pereza o cansancio, da igual: 2 minutos no piden ganas.',
+ 'No sé por dónde empezar':'Normal. Nadie empieza por el principio; empezamos por lo más pequeño.','Miedo a que quede mal':'Va a quedar mal al principio. Ese es el plan.'};
+const PASOS=['Abrir el documento y escribir solo el título','Escribir una frase fea, a propósito','Anotar 3 ideas sueltas, sin orden'];
+const MOMENTO={'resp':'Tres respiraciones lentas. Yo respiro contigo.','buena':'Una cosa buena de hoy, aunque sea mínima.','nada':'Nada. Solo apagamos. También vale.'};
+const ZONAS=[{n:'Fogón',d:'Donde todo empieza',ok:()=>true},{n:'Bosque bajo',d:'10 inicios',ok:()=>s.inicios>=10},
+ {n:'Orilla',d:'7 cierres',ok:()=>s.cierres>=7},{n:'Mirador',d:'40 entre inicios y cierres',ok:()=>s.inicios+s.cierres>=40}];
+const FRAG=['Las brasas no necesitan una hoguera para existir. Les basta con que alguien sople, un poco, a tiempo.',
+ 'Ascua no recuerda cuándo se apagó el Fogón. Solo recuerda el ruido: miles de luces pequeñas que no calentaban.',
+ 'Una llama grande se ve desde lejos. Una brasa solo se ve de cerca. Ascua prefiere que la vean de cerca.',
+ 'En el Bosque bajo los árboles crecen un anillo por año, no por día. Nadie les reclama.',
+ 'La Orilla es donde se dejan las cosas para mañana. El agua las cuida mientras duermes.',
+ 'Desde el Mirador se ve que el Fogón nunca estuvo solo. Cada brasa calentaba a la de al lado.'];
+
+let view='inicio',sub='',timer=null,left=120;
+const go=(v,st='')=>{view=v;sub=st;clearInterval(timer);timer=null;render()};
+
+const V={
+inicio(){const r=regla(),noche=s.hora>=s.horaCierre;
+ return `${ascua(r.animo)}<div class="say">${esc(habla(r))}</div>
+ <div class="meter"><span>Brillo</span><div class="bar"><i style="width:${Math.round(brillo()*100)}%"></i></div><span style="white-space:nowrap">${s.inicios} inicios · ${s.cierres} cierres</span></div>
+ <button class="btn ${noche?'ghost':'hl'}" data-go="empezar" data-st="a">Empezar algo <span>→</span></button>
+ <button class="btn alt ${noche?'hl':''}" data-go="cerrar" data-st="a">Cerrar el día <span>☾</span></button>`},
+empezar(){
+ if(sub==='a')return `<p class="step">Empezar · 1 de 3</p><h2>¿Qué estás evitando?</h2>
+  <input class="field" id="tarea" value="${esc(s.tarea)}" aria-label="Tarea que estás evitando">
+  <p class="step">¿Qué sientes al pensarlo?</p>
+  <div class="chips">${Object.keys(SENTIR).map(k=>`<button class="chip" data-sentir="${esc(k)}" aria-pressed="${k===s.sentir}">${esc(k)}</button>`).join('')}</div>
+  <button class="btn" data-go="empezar" data-st="b">Siguiente <span>→</span></button>`;
+ if(sub==='b')return `<p class="step">Empezar · 2 de 3</p><h2>Muy grande. Lo partimos.</h2>
+  <div class="say">${esc(SENTIR[s.sentir]||SENTIR['Ansiedad'])}</div>
+  <p class="step">Primer paso para «${esc(s.tarea)}» (2 min):</p>
+  <div class="opts">${PASOS.map((p,i)=>`<label class="opt"><input type="radio" name="paso" value="${esc(p)}" ${(s.paso||PASOS[0])===p?'checked':''}>${esc(p)}</label>`).join('')}</div>
+  <button class="btn" data-go="empezar" data-st="c">Lo hago ya <span>2:00</span></button>`;
+ if(sub==='c'){const p=left/120,C=2*Math.PI*92;
+  return `<p class="step">Empezar · 3 de 3</p><h2>Solo esto: ${esc(s.paso||PASOS[0]).toLowerCase()}</h2>
+  <div class="timer"><svg class="ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="color-mix(in srgb,currentColor 12%,transparent)" stroke-width="10"/>
+  <circle id="arc" cx="100" cy="100" r="92" fill="none" stroke="var(--ember)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg>
+  <div class="t" id="tt">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div>${ascua('trabajando')}</div>
+  <div style="height:30px"></div><div class="say">Yo también estoy trabajando. No mires nada más.</div>
+  <button class="btn ghost" data-go="empezar" data-st="d">Ya terminé <span>✓</span></button>
+  <button class="chip" id="rapido" style="align-self:center">Acelerar (solo demo)</button>`}
+ return `${ascua('alegre')}<h2>Empezaste. Eso era lo difícil.</h2>
+  <div class="say">Seguir o parar: las dos cuentan. Parar después de 2 minutos no es fallar.</div>
+  <button class="btn" data-fin="sigo">Sigo 25 minutos <span>→</span></button>
+  <button class="btn ghost" data-fin="paro">Hasta aquí, bien <span>✓</span></button>`},
+cerrar(){
+ if(sub==='a')return `<p class="step">Cerrar el día · 1 de 3</p><h2>Saquemos lo de mañana de tu cabeza</h2>
+  <ul class="list">${s.pendientes.map((p,i)=>`<li>${esc(p)}<button data-del="${i}" aria-label="Quitar">×</button></li>`).join('')||'<li>Nada pendiente. Bien.</li>'}</ul>
+  <form class="row" id="addF"><input class="field" id="nuevo" placeholder="Otra cosa para mañana" aria-label="Nuevo pendiente"><button class="btn alt" style="width:auto">+</button></form>
+  <button class="btn" data-go="cerrar" data-st="b">Listo, está anotado <span>→</span></button>`;
+ if(sub==='b')return `<p class="step">Cerrar el día · 2 de 3</p><h2>¿Hoy el día fue tuyo?</h2>
+  <div class="chips">${['Sí','Un poco','No mucho'].map(k=>`<button class="chip" data-tuyo="${k}">${k}</button>`).join('')}</div>
+  <div class="say" id="tuyoR">Sin respuesta correcta. Solo quiero saber.</div>
+  <button class="btn" data-go="cerrar" data-st="c">Siguiente <span>→</span></button>`;
+ if(sub==='c')return `<p class="step">Cerrar el día · 3 de 3</p><h2>Un momento tuyo, aquí y no en el feed</h2>
+  <div class="opts">${Object.entries(MOMENTO).map(([k,v],i)=>`<label class="opt"><input type="radio" name="mom" value="${k}" ${i===0?'checked':''}>${esc(v)}</label>`).join('')}</div>
+  <button class="btn alt" data-dormir="1">Apagar <span>☾</span></button>`;
+ return `${ascua('dormida')}<h2>Buenas noches</h2><div class="say">Lo de mañana ya está anotado. Puedes soltarlo. Deja el celular lejos de la cama; yo cuido el fuego.</div>
+  <button class="btn ghost" data-go="inicio">Volver al inicio <span>⌂</span></button>`},
+mundo(){const total=s.inicios+s.cierres,nf=Math.min(FRAG.length,1+Math.floor(total/5));
+ return `<h2>El hogar de Ascua</h2><p class="step">Avanzar desbloquea lugares. Nada se pierde nunca.</p>
+ ${ZONAS.map(z=>`<div class="zone ${z.ok()?'':'lock'}"><span>${esc(z.n)}</span><small>${z.ok()?'abierto':'falta: '+esc(z.d)}</small></div>`).join('')}
+ <div class="frag"><b>Fragmento ${nf} de ${FRAG.length}</b>${esc(FRAG[nf-1])}</div>`},
+ajustes(){const P={calido:'Cálido',sobrio:'Sobrio',nocturno:'Nocturno',tierno:'Tierno'};
+ return `<h2>Ajustes</h2><p class="step">Apariencia</p>
+ <div class="opts">${Object.entries(P).map(([k,v])=>`<label class="opt"><input type="radio" name="preset" value="${k}" ${s.preset===k?'checked':''}>${v}${k==='calido'?' (por defecto)':''}</label>`).join('')}</div>
+ <p class="step">Voz de Ascua</p>
+ <div class="chips">${['directa','suave'].map(k=>`<button class="chip" data-voz="${k}" aria-pressed="${s.voz===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+ <p class="step">Hora de cierre del día</p>
+ <select class="field" id="hc">${[20,21,22,23].map(h=>`<option value="${h}" ${s.horaCierre===h?'selected':''}>${h}:00</option>`).join('')}</select>`}
+};
+
+function render(){
+ $('#phone').dataset.preset=s.preset;
+ $('#clock').textContent=`${String(s.hora).padStart(2,'0')}:00`;
+ $('#view').innerHTML=V[view]();
+ const tab=['mundo','ajustes'].includes(view)?view:'inicio';
+ document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===tab));
+ const r=regla();
+ $('#rules').innerHTML=REGLAS.map(x=>`<li class="${x===r?'on':''}"><span>${x===r?'●':'○'}</span><span><code>${x.id}</code> ${esc(x.txt)} → ${x.animo}</span></li>`).join('');
+ for(const k of ['hora','ausente']){$('#'+k).value=s[k];$('#'+k+'O').textContent=k==='hora'?s.hora+':00':s[k]}
+ $('#hoy').value=s.iniciosHoy;$('#hoyO').textContent=s.iniciosHoy;
+ if(view==='empezar'&&sub==='c'&&!timer)startTimer();
+ save();
+}
+function startTimer(){timer=setInterval(()=>{left=Math.max(0,left-1);
+ const tt=$('#tt'),arc=$('#arc');if(!tt){clearInterval(timer);return}
+ tt.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+ const C=2*Math.PI*92;arc.setAttribute('stroke-dashoffset',C*(1-left/120));
+ if(left===0)go('empezar','d')},1000)}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-go]');if(!t)return;
+ if(t.dataset.go){if(view==='empezar'&&sub==='a'){s.tarea=$('#tarea').value.trim()||s.tarea}
+  if(view==='empezar'&&sub==='b'){const c=document.querySelector('input[name=paso]:checked');s.paso=c?c.value:PASOS[0];left=120}
+  go(t.dataset.go,t.dataset.st||'');return}
+ if(t.dataset.sentir){s.tarea=$('#tarea').value.trim()||s.tarea;s.sentir=t.dataset.sentir;render();return}
+ if(t.dataset.fin){s.inicios++;s.iniciosHoy++;s.ausente=0;go('inicio');
+  if(t.dataset.fin==='sigo'){const say=document.querySelector('.say');if(say)say.textContent='Bien. Me quedo contigo 25 minutos. Si paras antes, también está bien.'}return}
+ if(t.dataset.del){s.pendientes.splice(+t.dataset.del,1);render();return}
+ if(t.dataset.tuyo){const R={'Sí':'Qué bien. Guardemos eso.','Un poco':'Un poco ya es algo. Mañana buscamos un rato más.','No mucho':'Fue un día de otros. Mañana reservamos un rato solo para ti.'};
+  document.querySelectorAll('[data-tuyo]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#tuyoR').textContent=R[t.dataset.tuyo];return}
+ if(t.dataset.dormir){s.cierres++;s.cerroHoy=true;s.ausente=0;go('cerrar','d');return}
+ if(t.dataset.voz){s.voz=t.dataset.voz;render();return}
+ if(t.id==='rapido'){left=Math.min(left,3);return}
+ if(t.id==='reset'){s=Object.assign({},BASE,{pendientes:[...BASE.pendientes]});left=120;go('inicio')}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const i=$('#nuevo');if(i&&i.value.trim()){s.pendientes.push(i.value.trim());render();$('#nuevo').focus()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.name==='preset'){s.preset=t.value;render()}
+ if(t.id==='hc'){s.horaCierre=+t.value;render()}});
+for(const k of ['hora','ausente','hoy'])$('#'+k).addEventListener('input',e=>{const v=+e.target.value;
+ if(k==='hoy')s.iniciosHoy=v;else s[k]=v;if(k==='hora'&&v<s.horaCierre)s.cerroHoy=false;
+ if(view==='inicio')render();else{const keep=view;render()}});
+render();
+}
+</script>
+</body>
+</html>
